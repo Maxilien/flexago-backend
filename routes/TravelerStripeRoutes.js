@@ -138,7 +138,7 @@ async function stripeV2Request(
 function getFrontendUrl() {
   const configuredUrl =
     process.env.FRONTEND_URL ||
-    "https://app.flexagoo.com";
+    "https://app.getflexago.com";
 
   return configuredUrl.replace(
     /\/+$/,

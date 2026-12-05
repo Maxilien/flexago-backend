@@ -135,6 +135,7 @@ const { getDeliveryAccess } = require("./middleware/access");
 const io = new Server(server, {
   cors: {
     origin: [
+      "https://app.getflexago.com",
       "https://app.flexagoo.com",
       "https://flexago-frontend.onrender.com",
       "https://flexago-backend.onrender.com",

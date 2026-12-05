@@ -34,6 +34,7 @@ const FRONTEND_URL = (
 // The signup session lives in the browser storage of the site where
 // the person started, so Stripe must send them back to that same site.
 const WEB_APP_ORIGINS = new Set([
+  "https://app.getflexago.com",
   "https://app.flexagoo.com",
   "https://flexago-frontend.onrender.com",
   FRONTEND_URL
