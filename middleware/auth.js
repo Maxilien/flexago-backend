@@ -6,6 +6,15 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
+// Save "last active" at most every 2 minutes per person, without slowing the request.
+const ACTIVE_WRITE_EVERY_MS = 2 * 60 * 1000;
+function touchLastActive(user) {
+  const last = user.lastActiveAt ? new Date(user.lastActiveAt).getTime() : 0;
+  if (Date.now() - last < ACTIVE_WRITE_EVERY_MS) return;
+  User.updateOne({ _id: user._id }, { $set: { lastActiveAt: new Date() } })
+    .catch((error) => console.error("lastActiveAt update failed:", error.message));
+}
+
 module.exports = async function auth(
   req,
   res,
@@ -57,6 +66,8 @@ module.exports = async function auth(
         error: "User account not found"
       });
     }
+
+    touchLastActive(user);
 
     req.user = {
       id: user._id.toString(),

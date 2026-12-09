@@ -153,6 +153,9 @@ const UserSchema = new mongoose.Schema(
       verifiedAt: { type: Date },
     },
 
+    // When the person last used the app (any signed-in request). Shown in the admin dashboard.
+    lastActiveAt: { type: Date },
+
     resetToken: String,
     resetTokenExpire: Date,
   },

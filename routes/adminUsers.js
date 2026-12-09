@@ -68,12 +68,13 @@ router.get("/", adminAuth, async (req, res) => {
       pendingTravelerKyc
     ] = await Promise.all([
       User.find(senderQuery)
+        .select("-password -resetToken -resetTokenExpire")
         .skip(skip)
         .limit(limit)
         .lean(),
 
       Traveler.find({})
-        .populate("user")
+        .populate("user", "-password -resetToken -resetTokenExpire")
         .skip(skip)
         .limit(limit)
         .lean(),

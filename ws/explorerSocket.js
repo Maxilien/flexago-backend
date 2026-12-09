@@ -394,6 +394,11 @@ function initExplorerSocket(server) {
       return;
     }
 
+    // Opening the app counts as being active (for the admin dashboard).
+    require("../models/User")
+      .updateOne({ _id: ws.authUserId }, { $set: { lastActiveAt: new Date() } })
+      .catch(() => {});
+
     ws.deliveryId = null;
     ws.deliveryChatUser = null;
 
