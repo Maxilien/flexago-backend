@@ -49,6 +49,31 @@ function requireBackgroundClear(req, res, next) {
   });
 }
 
+// Travelers whose check isn't finished may browse jobs in preview
+// (no exact addresses or contact details). Accepting still needs "clear".
+// A check that didn't clear keeps them out entirely.
+const BACKGROUND_FAILED = new Set(["consider", "suspended", "pre_adverse_action", "post_adverse_action"]);
+
+function allowBackgroundPreview(req, res, next) {
+  const status = req.user?.user?.background_status || "not_started";
+
+  if (status === "clear") {
+    req.backgroundPreview = false;
+    return next();
+  }
+
+  if (BACKGROUND_FAILED.has(status)) {
+    return res.status(403).json({
+      success: false,
+      code: "BACKGROUND_CHECK_REQUIRED",
+      error: "Complete your background check first."
+    });
+  }
+
+  req.backgroundPreview = true;
+  return next();
+}
+
 // The :param in the URL must be the logged-in user's own ID.
 function requireSelf(param = "id") {
   return (req, res, next) => {
@@ -182,6 +207,7 @@ module.exports = {
   requireRole,
   requireVerified,
   requireBackgroundClear,
+  allowBackgroundPreview,
   requireSelf,
   requireSelfTraveler,
   requireAssignedTraveler,

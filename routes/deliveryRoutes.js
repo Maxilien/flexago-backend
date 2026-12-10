@@ -13,7 +13,7 @@ const auth = require("../middleware/auth");
 const Traveler = require("../models/Traveler");
 const {
   requireRole,
-  requireBackgroundClear,
+  allowBackgroundPreview,
   requireVerified,
   requireSelf,
   requireAssignedTraveler
@@ -142,7 +142,7 @@ router.post(
 /* ============================================================
    TRAVELER JOB SEARCH
 ============================================================ */
-router.post("/search", requireRole("traveler"), requireVerified, requireBackgroundClear, searchTravelerJobs);
+router.post("/search", requireRole("traveler"), requireVerified, allowBackgroundPreview, searchTravelerJobs);
 
 /* ============================================================
    TRAVELER ACTIONS

@@ -522,6 +522,70 @@ async function createDelivery(req, res) {
    Travelers see only funded and available deliveries.
 ============================================================ */
 
+// "4120 Westheimer Rd, Houston, TX 77027, USA" -> "Houston, TX"
+function areaFromAddress(address) {
+  const parts = String(address || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .filter((part) => !/^(usa|us|united states)$/i.test(part));
+
+  // One part alone may be just a street name, so it isn't shown.
+  if (parts.length < 2) return "Area shown after your background check";
+
+  const tail = parts.slice(-2);
+  const area = tail
+    .map((part) => part.replace(/\s*\d{5}(-\d{4})?$/, "").trim())
+    .filter((part) => part && !/\d/.test(part))
+    .join(", ");
+
+  return area || "Area shown after your background check";
+}
+
+// About 0.7 mile: enough for the map and distance, not the door.
+const roundCoordinate = (value) => Math.round(Number(value) * 100) / 100;
+
+function approximateStop(stop = {}) {
+  const coordinates = stop.location?.coordinates;
+
+  return {
+    address: areaFromAddress(stop.address),
+    location: Array.isArray(coordinates)
+      ? { type: "Point", coordinates: coordinates.map(roundCoordinate) }
+      : undefined,
+    contactName: "",
+    contactPhone: "",
+    instructions: ""
+  };
+}
+
+// What a traveler sees before their background check clears:
+// route area, size, weight, type and pay. No names, addresses,
+// phone numbers, photos or descriptions.
+function previewJob(job) {
+  return {
+    _id: job._id,
+    status: job.status,
+    price: job.price,
+    payoutAmount: job.payoutAmount,
+    createdAt: job.createdAt,
+    package: {
+      type: job.package?.type,
+      weight: job.package?.weight,
+      size: job.package?.size,
+      deliveryType: job.package?.deliveryType,
+      photoUrl: null,
+      photoUrls: []
+    },
+    sender: { name: "" },
+    receiver: { name: "" },
+    pickup: approximateStop(job.pickup),
+    dropoff: approximateStop(job.dropoff),
+    preview: true,
+    _distance: job._distance
+  };
+}
+
 async function searchTravelerJobs(req, res) {
   try {
     const {
@@ -685,10 +749,13 @@ async function searchTravelerJobs(req, res) {
         a._distance.offRouteMiles - b._distance.offRouteMiles
       );
 
+    const preview = Boolean(req.backgroundPreview);
+
     return res.json({
       success: true,
       count: matched.length,
-      data: matched
+      preview,
+      data: preview ? matched.map(previewJob) : matched
     });
   } catch (error) {
     console.error(
@@ -1842,6 +1909,8 @@ async function payoutTravelerJob(req, res) {
 ============================================================ */
 
 module.exports = {
+  areaFromAddress,
+  previewJob,
   createDelivery,
   searchTravelerJobs,
   acceptTravelerJob,
