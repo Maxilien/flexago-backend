@@ -16,7 +16,7 @@ const { sendMarketingEmail } = require("../utils/emailService");
 const router = express.Router();
 
 const KEY = "launch";
-const DEFAULT_CITIES = ["Austin", "Houston", "San Antonio", "Dallas–Fort Worth"];
+const DEFAULT_CITIES = ["Texas"];
 const APP_STORE_URL = "https://apps.apple.com/us/app/flexago/id6838470136";
 const SITE_URL = "https://www.getflexago.com";
 const API_URL = (process.env.BACKEND_URL || "https://flexago-backend.onrender.com").replace(/\/+$/, "");
