@@ -603,7 +603,38 @@ async function sendBackgroundClearedEmail({ to }) {
   });
 }
 
+// ------------------------------------------------------
+// MARKETING EMAIL (launch announcement)
+//
+// Always carries an unsubscribe link and the
+// List-Unsubscribe headers mail apps use for their
+// one-click "Unsubscribe" button. Returns true or false.
+// ------------------------------------------------------
+
+async function sendMarketingEmail({ to, subject, html, text, unsubscribeUrl }) {
+  if (!to || !unsubscribeUrl) return false;
+
+  try {
+    await transporter.sendMail({
+      from: getFromAddress(),
+      to,
+      subject,
+      html,
+      text,
+      headers: {
+        "List-Unsubscribe": `<${unsubscribeUrl}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"
+      }
+    });
+    return true;
+  } catch (error) {
+    console.error("❌ Failed to send launch email:", error.message);
+    return false;
+  }
+}
+
 module.exports = {
+  sendMarketingEmail,
   sendDeliveryCancelledEmail,
   sendTravelerReleasedEmail,
   sendBackgroundClearedEmail,

@@ -310,6 +310,12 @@ app.use(
   require("./routes/waitlistRoutes")
 );
 
+// Launch date (website and app banner) and the launch announcement email
+app.use(
+  "/api/launch",
+  require("./routes/launchRoutes")
+);
+
 // Stripe Identity Webhook
 app.use(
   "/webhook",

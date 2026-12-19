@@ -18,11 +18,15 @@ const joinLimit = rateLimit({
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ROLES = ["sender", "traveler", "both"];
 
-// POST /api/waitlist  { email, city, role }
+// Where a signup came from: "website", or the QR code place (school, shirt, poster, phone).
+const SOURCES = ["website", "school", "shirt", "poster", "phone", "app"];
+
+// POST /api/waitlist  { email, city, role, source }
 router.post("/", joinLimit, async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const city = String(req.body?.city || "").trim().slice(0, 80);
   const role = ROLES.includes(req.body?.role) ? req.body.role : "both";
+  const source = SOURCES.includes(req.body?.source) ? req.body.source : "website";
 
   if (!EMAIL.test(email) || email.length > 254) {
     return res.status(400).json({ success: false, error: "Please enter a valid email address." });
@@ -33,7 +37,8 @@ router.post("/", joinLimit, async (req, res) => {
     // so the form can't be used to find out who is already on the list.
     await WaitlistEntry.updateOne(
       { email },
-      { $set: { city, role }, $setOnInsert: { email, source: "website" } },
+      // Joining again also turns launch emails back on.
+      { $set: { city, role, marketingOptOut: false }, $setOnInsert: { email, source } },
       { upsert: true }
     );
 

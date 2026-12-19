@@ -118,6 +118,9 @@ const UserSchema = new mongoose.Schema(
     },
 
     emailVerified: { type: Boolean, default: false },
+    // Launch announcement emails (account emails are always sent)
+    marketingOptOut: { type: Boolean, default: false },
+    launchEmailSentAt: { type: Date },
     phoneVerified: { type: Boolean, default: false },
     identityVerified: { type: Boolean, default: false },
 

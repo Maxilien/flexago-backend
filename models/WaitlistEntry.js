@@ -14,7 +14,10 @@ const waitlistEntrySchema = new mongoose.Schema(
     },
     city: { type: String, trim: true, maxlength: 80, default: "" },
     role: { type: String, enum: ["sender", "traveler", "both"], default: "both" },
-    source: { type: String, trim: true, maxlength: 40, default: "website" }
+    source: { type: String, trim: true, maxlength: 40, default: "website" },
+    // Launch announcement emails
+    marketingOptOut: { type: Boolean, default: false },
+    launchEmailSentAt: { type: Date }
   },
   { timestamps: true }
 );
