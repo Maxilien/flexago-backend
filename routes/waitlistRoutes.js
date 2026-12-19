@@ -21,10 +21,13 @@ const ROLES = ["sender", "traveler", "both"];
 // Where a signup came from: "website", or the QR code place (school, shirt, poster, phone).
 const SOURCES = ["website", "school", "shirt", "poster", "phone", "app"];
 
-// POST /api/waitlist  { email, city, role, source }
+// POST /api/waitlist  { email, country, state, role, source }  (city still accepted from older pages)
 router.post("/", joinLimit, async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const city = String(req.body?.city || "").trim().slice(0, 80);
+  const rawCountry = String(req.body?.country || "").trim().toUpperCase();
+  const country = /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : "";
+  const state = String(req.body?.state || "").trim().slice(0, 80);
   const role = ROLES.includes(req.body?.role) ? req.body.role : "both";
   const source = SOURCES.includes(req.body?.source) ? req.body.source : "website";
 
@@ -33,12 +36,12 @@ router.post("/", joinLimit, async (req, res) => {
   }
 
   try {
-    // Joining twice just updates the city and role; the answer is the same,
+    // Joining twice just updates the location and role; the answer is the same,
     // so the form can't be used to find out who is already on the list.
     await WaitlistEntry.updateOne(
       { email },
       // Joining again also turns launch emails back on.
-      { $set: { city, role, marketingOptOut: false }, $setOnInsert: { email, source } },
+      { $set: { ...(city ? { city } : {}), country, state, role, marketingOptOut: false }, $setOnInsert: { email, source } },
       { upsert: true }
     );
 

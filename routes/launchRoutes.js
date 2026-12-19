@@ -245,12 +245,21 @@ router.get("/announcement", adminAuth, async (req, res) => {
     ]);
     // Waitlist signups by where they came from (website or which QR code).
     const bySource = await WaitlistEntry.aggregate([{ $group: { _id: "$source", count: { $sum: 1 } } }, { $sort: { count: -1 } }]);
+    // Reach: waitlist signups by country, and by state inside the US.
+    const byCountry = await WaitlistEntry.aggregate([{ $group: { _id: "$country", count: { $sum: 1 } } }, { $sort: { count: -1 } }]);
+    const byUsState = await WaitlistEntry.aggregate([
+      { $match: { country: "US" } },
+      { $group: { _id: "$state", count: { $sum: 1 } } },
+      { $sort: { count: -1 } }
+    ]);
     const preview = buildEmail(settings.mailingAddress ? settings : { ...settings, mailingAddress: "[mailing address]" }, "you@example.com");
     return res.json({
       success: true,
       data: {
         settings,
         counts: { recipients: everyone.length, notYetSent: pending.length, alreadySent: everyone.length - pending.length, optedOut: optedOut[0] + optedOut[1] },
+        waitlistByCountry: byCountry.map((row) => ({ country: row._id || "", count: row.count })),
+        waitlistByUsState: byUsState.map((row) => ({ state: row._id || "", count: row.count })),
         waitlistBySource: bySource.map((row) => ({ source: row._id || "website", count: row.count })),
         preview: { subject: preview.subject, html: preview.html },
         job

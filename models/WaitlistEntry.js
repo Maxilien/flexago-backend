@@ -12,7 +12,9 @@ const waitlistEntrySchema = new mongoose.Schema(
       trim: true,
       maxlength: 254
     },
-    city: { type: String, trim: true, maxlength: 80, default: "" },
+    city: { type: String, trim: true, maxlength: 80, default: "" }, // older signups
+    country: { type: String, trim: true, uppercase: true, maxlength: 2, default: "" }, // ISO code, e.g. US
+    state: { type: String, trim: true, maxlength: 80, default: "" },
     role: { type: String, enum: ["sender", "traveler", "both"], default: "both" },
     source: { type: String, trim: true, maxlength: 40, default: "website" },
     // Launch announcement emails
